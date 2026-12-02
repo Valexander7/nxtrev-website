@@ -13,6 +13,8 @@
    limits come from DESIGN.md (Craft Layer); change them there first. */
 
 @layer base {
+  :root { --color-rfq-placeholder: theme('colors.slate.600'); }
+  #rfqForm input::placeholder { color: var(--color-rfq-placeholder); }
   html { font-size: 16px; -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; overflow-x: clip; }
   body { @apply font-sans text-slate-800 antialiased; line-height: 1.6; overflow-x: clip; }
   h1, h2, h3, h4 { @apply font-heading; text-wrap: balance; }
