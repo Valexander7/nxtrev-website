@@ -58,7 +58,7 @@ section: guides
       "url": "https://nxtrev.org/guides/choosing-an-accotest-platform.html",
       "mainEntityOfPage": "https://nxtrev.org/guides/choosing-an-accotest-platform.html",
       "datePublished": "2026-09-25",
-      "dateModified": "2026-10-20",
+      "dateModified": "2026-12-02",
       "inLanguage": "en",
       "wordCount": 1323,
       "about": [
@@ -166,6 +166,16 @@ section: guides
 <h2 id="sts8300">STS8300: PMIC and mixed-signal</h2>
 <p>The STS8300 is built for parallel test. Its all-in-one test head runs up to 32 sites for PMICs, smart power stages, integrated passive devices and battery management devices.</p>
 <p>The site count you actually run is usually set by the handler and the load board, not the tester. Before you plan around 32 sites, check how many sites your handler can present and whether your load board layout keeps every site within spec.</p>
+
+<h3 id="pmic-application-review">How to request an STS8300 PMIC application review in the Philippines</h3>
+<p>If you’re evaluating the STS8300 for a power management IC (PMIC), start with one representative device and the number of units you want to test in parallel. For example, if you’re targeting eight sites, which supply rails must deliver peak current on all eight devices at the same time? That detail helps the applications team work out which instruments each site needs. <a href="https://www.accotest.com/products/sts8300/">AccoTEST STS8300 specifications</a></p>
+<p>For a Philippine application review, email <strong><a href="mailto:sales@nxtrev.org">sales@nxtrev.org</a></strong> with:</p>
+<ul>
+  <li>The device datasheet, package and pinout. If the test plan is confidential, let us know before sharing it.</li>
+  <li>The voltage, current and accuracy required for each critical measurement. Flag any rails that must be powered or measured together.</li>
+  <li>Your target site count and test time, plus the handler or prober model if you’re keeping existing equipment.</li>
+</ul>
+<p>NXTREV, AccoTEST’s authorized sales representative in the Philippines, coordinates the review with the applications team. Before you commit to a configuration, agree on what a trial needs to show: whether results agree across sites, how they compare with your current tester, and whether the full test sequence meets your target time.</p>
 
 <h2 id="sts8200">STS8200 CROSS: power discretes and modules</h2>
 <p>The STS8200 CROSS is a universal power discrete and module tester for wide-bandgap SiC and GaN, MOSFETs, IGBTs, known good die and automotive power bricks. It comes in three configurations:</p>
