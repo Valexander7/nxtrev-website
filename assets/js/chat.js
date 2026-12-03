@@ -36,13 +36,12 @@
   var launcher = el('button', { type: 'button', class: 'nxc-launch', 'aria-expanded': 'false', 'aria-controls': 'nxc-panel' });
   launcher.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Chat with us</span>';
 
-  var panel = el('div', { id: 'nxc-panel', class: 'nxc-panel', role: 'dialog', 'aria-label': 'Chat with NXTREV' });
-  panel.hidden = true;
+  var panel = el('dialog', { id: 'nxc-panel', class: 'nxc-panel', 'aria-label': 'Chat with NXTREV' });
   panel.innerHTML =
     '<div class="nxc-head"><div><p class="nxc-title">NXTREV Sales</p><p class="nxc-sub">We reply by email</p></div>' +
     '<div class="nxc-head-actions"><button type="button" class="nxc-icon" data-act="restart" aria-label="Start over">' +
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>' +
-    '<button type="button" class="nxc-icon" data-act="close" aria-label="Close chat">' +
+    '<button type="button" class="nxc-icon" data-act="close" aria-label="Close chat" autofocus>' +
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div></div>' +
     '<div class="nxc-log" role="log" aria-live="polite"></div>' +
     '<div class="nxc-chips"></div>' +
@@ -59,16 +58,20 @@
   var form = panel.querySelector('.nxc-form');
   var input = panel.querySelector('.nxc-input');
   var honeypot = panel.querySelector('[name=botcheck]');
+  var closeButton = panel.querySelector('[data-act="close"]');
+  var opener = launcher;
+  var finePointer = window.matchMedia('(pointer: fine)');
 
-  launcher.addEventListener('click', function () { setOpen(panel.hidden); });
+  launcher.addEventListener('click', function () { openChat(launcher); });
   panel.addEventListener('click', function (e) {
     var act = e.target.closest('[data-act]');
     if (!act) return;
-    if (act.dataset.act === 'close') setOpen(false);
-    if (act.dataset.act === 'restart') restart();
+    if (act.dataset.act === 'close') closeChat();
+    if (act.dataset.act === 'restart') restart(e);
   });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && !panel.hidden) { setOpen(false); launcher.focus(); }
+  panel.addEventListener('cancel', function (e) {
+    e.preventDefault();
+    closeChat();
   });
   // Any link or button with data-chat-open opens the chat (e.g. page CTAs).
   document.addEventListener('click', function (e) {
@@ -77,7 +80,7 @@
     e.preventDefault();
     var topic = t.getAttribute('data-chat-open');
     if (topic && state.step === 0 && !state.log.length) pageTopic = topic;
-    setOpen(true);
+    openChat(t);
   });
   form.addEventListener('submit', function (e) {
     e.preventDefault();
@@ -95,27 +98,38 @@
   }
 
   render();
-  if (state.open) setOpen(true, true);
+  if (state.open) openChat();
 
-  // ---- Conversation ----
-  function setOpen(open, quiet) {
-    panel.hidden = !open;
-    launcher.setAttribute('aria-expanded', open ? 'true' : 'false');
-    launcher.classList.toggle('is-open', open);
-    state.open = open;
-    save();
-    if (open) {
-      if (!state.log.length) ask();
-      if (!quiet) setTimeout(function () { input.focus(); }, 50);
-      scrollDown();
-    }
+  function openChat(trigger) {
+    opener = trigger || launcher;
+    document.dispatchEvent(new Event('nxtrev:chat-open'));
+    if (!state.log.length) ask();
+    panel.showModal();
+    rememberOpen(true);
+    if (trigger && finePointer.matches && !input.disabled) input.focus();
+    scrollDown();
   }
 
-  function restart() {
+  function closeChat() {
+    panel.close();
+    rememberOpen(false);
+    var focusTarget = opener.isConnected && opener.getClientRects().length ? opener : launcher;
+    focusTarget.focus();
+  }
+
+  function rememberOpen(open) {
+    launcher.setAttribute('aria-expanded', open ? 'true' : 'false');
+    state.open = open;
+    save();
+  }
+
+  function restart(event) {
+    var focusInput = finePointer.matches || event.detail === 0;
+    if (!focusInput) closeButton.focus();
     state = { open: true, answers: {}, log: [], step: 0, sent: false };
     render();
     ask();
-    input.focus();
+    if (focusInput) input.focus();
   }
 
   function current() { return STEPS[state.step]; }
@@ -239,6 +253,9 @@
   function renderChips(list) {
     var s = current();
     var chips = list || (s && s.chips) || [];
+    var waiting = state.sent || state.unconfirmed || state.step >= STEPS.length;
+    var active = document.activeElement;
+    var moveFocus = chipsEl.contains(active) || (waiting && active === input);
     if (!list && s && s.key === 'topic' && pageTopic) {
       chips = [pageTopic].concat(chips.filter(function (c) { return c !== pageTopic; }));
     }
@@ -246,17 +263,20 @@
     chips.forEach(function (c) {
       var btn = el('button', { type: 'button', class: 'nxc-chip' });
       btn.textContent = c;
-      btn.addEventListener('click', function () {
+      btn.addEventListener('click', function (e) {
         if (c === 'Send') return send();
-        if (c === 'Start over') return restart();
+        if (c === 'Start over') return restart(e);
         answer(c);
       });
       chipsEl.appendChild(btn);
     });
-    var waiting = state.sent || state.unconfirmed || state.step >= STEPS.length;
     input.disabled = waiting;
     input.type = s && s.type === 'email' ? 'email' : 'text';
     input.placeholder = waiting ? '' : 'Type your reply';
+    if (moveFocus) {
+      var next = waiting ? chipsEl.querySelector('button') || closeButton : input;
+      next.focus();
+    }
   }
 
   function scrollDown() { logEl.scrollTop = logEl.scrollHeight; }

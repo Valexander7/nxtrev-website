@@ -38,7 +38,7 @@ header.sticky { view-transition-name: site-header; }
 .ate-rail, .ate-img-stack { display: none; }
 /* overflow:hidden would break position:sticky; clip keeps the glow contained without that. */
 .ate-section { overflow: clip; }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (min-height: 800px) {
   .ate-pin.is-theater { height: 330vh; position: relative; }
   .ate-pin.is-theater .ate-sticky {
     position: sticky; top: 0; height: 100vh;

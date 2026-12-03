@@ -14,6 +14,7 @@
     btn.addEventListener('click', function () {
       setMenu(btn.getAttribute('aria-expanded') !== 'true');
     });
+    document.addEventListener('nxtrev:chat-open', function () { setMenu(false); });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { setMenu(false); btn.focus(); }
     });
@@ -39,6 +40,7 @@
     wrap.addEventListener('mouseenter', function () { clearTimeout(closeTimer); setOpen(true); });
     wrap.addEventListener('mouseleave', function () { closeTimer = setTimeout(function () { setOpen(false); }, 120); });
     wrap.addEventListener('focusout', function (e) { if (!wrap.contains(e.relatedTarget)) setOpen(false); });
+    document.addEventListener('nxtrev:chat-open', function () { setOpen(false); });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && trigger.getAttribute('aria-expanded') === 'true') { setOpen(false); trigger.focus(); }
     });

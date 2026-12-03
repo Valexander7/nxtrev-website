@@ -127,6 +127,7 @@
   function theater() {
     var pin = document.querySelector('.ate-pin');
     if (!pin || typeof window.atePlatforms !== 'object') return;
+    var theaterViewport = window.matchMedia('(min-width: 1024px) and (min-height: 800px)');
     var keys = Object.keys(window.atePlatforms);
     var holder = pin.querySelector('.ate-img-stack');
     var imgs = keys.map(function (k) {
@@ -169,7 +170,11 @@
     }
 
     function enable() {
-      on = desktop.matches && !reduce.matches;
+      // Leave 50rem for the pinned tabs, platform details and sticky header.
+      var minimumHeight = 50 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+      var fits = theaterViewport.matches && window.innerHeight >= minimumHeight && !reduce.matches;
+      if (fits === on) return;
+      on = fits;
       pin.classList.toggle('is-theater', on);
       window.ateTheater = on ? function (key) {
         var i = keys.indexOf(key);
@@ -182,8 +187,12 @@
     }
     tasks.push(update);
     enable();
-    desktop.addEventListener && desktop.addEventListener('change', enable);
+    theaterViewport.addEventListener('change', enable);
     reduce.addEventListener && reduce.addEventListener('change', enable);
+    window.addEventListener('resize', enable, { passive: true });
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(enable).observe(pin.querySelector('.ate-stage-card'));
+    }
   }
 
   function init() {
