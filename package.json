@@ -1,0 +1,10 @@
+{
+  "name": "nxtrev-website",
+  "private": true,
+  "scripts": {
+    "test:layout": "node tools/check-layout.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}

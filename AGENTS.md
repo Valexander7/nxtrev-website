@@ -22,6 +22,11 @@ Internal files (this file, DESIGN.md, IMAGERY.md, tools/, anti-slop/) are kept o
 ## Shared header and footer
 The header, footer and head assets are Jekyll includes in `_includes/`, built by GitHub Pages. Pages start with front matter (`root`, `section`); keep it. Edit an include, run `./tools/build-css.sh`, and preview with `./tools/preview.sh` (a plain static server shows raw `{% include %}` tags). Product family pages live in `products/`; the old `products.html#anchor` links redirect to them. Image slots and rules are in `IMAGERY.md`.
 
+## Mobile layout and publishing
+
+- Run `npm ci` and `npx playwright install chromium` to set up the layout checks. Build with `jekyll build --safe`, then run `npm run test:layout` against `_site`.
+- GitHub Actions checks the built site on pull requests and before publishing `main`. The Pages deployment depends on those checks and uses the same Jekyll output that passed.
+
 ## Change cascade (check before every push)
 A product family appears in many places. When you add, rename or remove one, update all of these in the same change:
 1. The family page in `products/`: title, meta, OG/Twitter tags, canonical, JSON-LD, breadcrumb.

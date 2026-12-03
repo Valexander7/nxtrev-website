@@ -6,6 +6,9 @@ exclude:
   - DESIGN.md
   - IMAGERY.md
   - tools
+  - node_modules
+  - package.json
+  - package-lock.json
   - IMAGERY.md
   - anti-slop
   - "assets/logos/*.ai"
