@@ -90,6 +90,7 @@
   .guide .spec-table td { @apply pr-6; }
   .guide .spec-table td:first-child { @apply font-semibold text-slate-900; }
   .table-scroll { @apply overflow-x-auto; }
+  .guide-sidebar { @apply grid content-start gap-8; }
   @media (min-width: 1024px) and (min-height: 700px) {
     .guide-sidebar {
       @apply sticky top-24 overflow-y-auto;
