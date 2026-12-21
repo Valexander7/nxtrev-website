@@ -58,7 +58,7 @@ section: guides
       "url": "https://nxtrev.org/guides/choosing-a-test-handler.html",
       "mainEntityOfPage": "https://nxtrev.org/guides/choosing-a-test-handler.html",
       "datePublished": "2026-09-25",
-      "dateModified": "2026-09-25",
+      "dateModified": "2026-12-21",
       "inLanguage": "en",
       "wordCount": 848,
       "author": {
@@ -101,13 +101,42 @@ section: guides
 
   <div class="border-t border-slate-200 bg-white">
     <div class="wrap grid grid-cols-1 gap-12 py-12 md:py-16 lg:grid-cols-12 lg:gap-16">
-      <div class="guide prose-w lg:col-span-8">
+      <div class="guide prose-w min-w-0 lg:col-span-8">
 <p>When a plant tells me "we need a handler", my first question is never about the machine. It is about the device: how big is it, and how does it arrive at test? Tubes, trays, reels, strips, or wafer. That one answer rules out most of the options before we ever talk about brands or budgets.</p>
 
 <p>This guide covers how we narrow it down with engineers, and where people get caught.</p>
 
 <h2 id="format">Start with the format, not the machine</h2>
 <p>A handler has one job: present each device to the tester, make reliable contact, and sort the result. How it does that depends on what it is handed. Four formats cover most backend lines we visit:</p>
+<figure class="my-8 rounded-3xl bg-slate-50 p-6 sm:p-8">
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <a href="#turret" class="group flex flex-col rounded-2xl border border-slate-200 bg-white p-5 transition-colors hover:border-slate-400">
+      <svg viewBox="0 0 48 48" class="h-11 w-11" fill="none" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="11" y="13" width="26" height="22" rx="3" fill="#e2e8f0"/><path d="M16 8v5M22 8v5M26 8v5M32 8v5M16 35v5M22 35v5M26 35v5M32 35v5"/></svg>
+      <span class="mt-4 block text-base font-semibold text-slate-900">Small packaged units</span>
+      <span class="mt-1 block text-sm font-semibold text-nxtrev group-hover:underline">Rotary turret with taping</span>
+      <span class="mt-auto block pt-3 text-xs text-slate-600">QFN, DFN, SOT, SOD, SMA</span>
+    </a>
+    <a href="#strip" class="group flex flex-col rounded-2xl border border-slate-200 bg-white p-5 transition-colors hover:border-slate-400">
+      <svg viewBox="0 0 48 48" class="h-11 w-11" fill="none" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="16" width="42" height="16" rx="2"/><rect x="8" y="20" width="8" height="8" rx="1" fill="#e2e8f0"/><rect x="20" y="20" width="8" height="8" rx="1" fill="#e2e8f0"/><rect x="32" y="20" width="8" height="8" rx="1" fill="#e2e8f0"/><circle cx="8" cy="12" r="1.2" fill="#0f172a"/><circle cx="18" cy="12" r="1.2" fill="#0f172a"/><circle cx="28" cy="12" r="1.2" fill="#0f172a"/><circle cx="38" cy="12" r="1.2" fill="#0f172a"/></svg>
+      <span class="mt-4 block text-base font-semibold text-slate-900">Leadframe strips or matrix</span>
+      <span class="mt-1 block text-sm font-semibold text-nxtrev group-hover:underline">Strip test and pick-and-place</span>
+      <span class="mt-auto block pt-3 text-xs text-slate-600">High-density strip before singulation</span>
+    </a>
+    <a href="#gravity" class="group flex flex-col rounded-2xl border border-slate-200 bg-white p-5 transition-colors hover:border-slate-400">
+      <svg viewBox="0 0 48 48" class="h-11 w-11" fill="none" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="4" width="20" height="11" rx="1.5"/><circle cx="24" cy="9.5" r="2.5"/><rect x="14" y="15" width="20" height="15" rx="1.5" fill="#e2e8f0"/><path d="M18 30v14M24 30v14M30 30v14"/></svg>
+      <span class="mt-4 block text-base font-semibold text-slate-900">Power discretes</span>
+      <span class="mt-1 block text-sm font-semibold text-nxtrev group-hover:underline">Gravity feed tube system</span>
+      <span class="mt-auto block pt-3 text-xs text-slate-600">TO-220, TO-247, D2PAK, bridge</span>
+    </a>
+    <a href="#kgd" class="group flex flex-col rounded-2xl border border-slate-200 bg-white p-5 transition-colors hover:border-slate-400">
+      <svg viewBox="0 0 48 48" class="h-11 w-11" fill="none" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="19"/><path d="M11 17h26M9 24h30M11 31h26M17 11v26M24 5v38M31 11v26" stroke-width="1" stroke="#94a3b8"/><rect x="24" y="24" width="7" height="7" fill="#3058a6" stroke="none"/></svg>
+      <span class="mt-4 block text-base font-semibold text-slate-900">Bare die or wafer</span>
+      <span class="mt-1 block text-sm font-semibold text-nxtrev group-hover:underline">KGD sorter, prober, WLBI</span>
+      <span class="mt-auto block pt-3 text-xs text-slate-600">Chiplets in gel-pak, waffle pack or tape</span>
+    </a>
+  </div>
+  <figcaption class="mt-5 text-xs text-slate-600">Concept illustration of the four main package-to-handler paths, not a specific machine layout.</figcaption>
+</figure>
 <div class="table-scroll"><table class="spec-table">
   <caption class="sr-only">Device format and matching handler type</caption>
   <thead><tr><th scope="col">Device format</th><th scope="col">Handler type</th><th scope="col">Typical packages</th></tr></thead>
@@ -144,6 +173,35 @@ section: guides
 <p>Bare die and chiplets need precision pick-and-place sorters, often with 6-side micro-crack optical inspection, and sort into gel-pak, waffle pack or tape. Wafer-level burn-in (WLBI) contact equipment is used for advanced chiplet screening.</p>
 
 <h2 id="mistakes">Mistakes to avoid</h2>
+<figure class="my-8 rounded-3xl bg-slate-50 p-6 sm:p-8">
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <div class="flex flex-col rounded-2xl border border-slate-200 bg-white p-5">
+      <div class="flex items-center gap-3">
+        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-nxtrev text-xs font-semibold text-white">1</span>
+        <svg viewBox="0 0 48 32" class="h-8 w-12" fill="none" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h40M4 22h40" stroke="#94a3b8"/><rect x="8" y="12" width="10" height="8" rx="1.5" fill="#e2e8f0"/><rect x="24" y="12" width="10" height="8" rx="1.5" fill="#3058a6" stroke="#3058a6"/></svg>
+      </div>
+      <span class="mt-4 block text-base font-semibold text-slate-900">Feed and align</span>
+      <span class="mt-1 block text-xs text-slate-600">Matching the input format to package size cuts jams and operator assists that idle the tester.</span>
+    </div>
+    <div class="flex flex-col rounded-2xl border border-slate-200 bg-white p-5">
+      <div class="flex items-center gap-3">
+        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-nxtrev text-xs font-semibold text-white">2</span>
+        <svg viewBox="0 0 48 32" class="h-8 w-12" fill="none" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="10" width="20" height="12" rx="2" fill="#e2e8f0"/><path d="M19 4v6M29 4v6" stroke="#3058a6" stroke-width="2"/><path d="M19 22v6M29 22v6" stroke="#0f172a"/></svg>
+      </div>
+      <span class="mt-4 block text-base font-semibold text-slate-900">Socket contact</span>
+      <span class="mt-1 block text-xs text-slate-600">Separate Force and Sense pins keep contact resistance out of milliohm readings.</span>
+    </div>
+    <div class="flex flex-col rounded-2xl border border-slate-200 bg-white p-5">
+      <div class="flex items-center gap-3">
+        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-nxtrev text-xs font-semibold text-white">3</span>
+        <svg viewBox="0 0 48 32" class="h-8 w-12" fill="none" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="10" height="20" rx="2" fill="#e2e8f0"/><rect x="19" y="6" width="10" height="20" rx="2" fill="#3058a6" stroke="#3058a6"/><rect x="32" y="6" width="10" height="20" rx="2" fill="#e2e8f0"/></svg>
+      </div>
+      <span class="mt-4 block text-base font-semibold text-slate-900">Sort and output</span>
+      <span class="mt-1 block text-xs text-slate-600">Clean binning into tubes, trays, or tape and reel matches what your customer receives.</span>
+    </div>
+  </div>
+  <figcaption class="mt-5 text-xs text-slate-600">Concept illustration of the handler-to-socket test flow. Actual mechanics vary by package and site count.</figcaption>
+</figure>
 <ul>
   <li><strong>Assuming a conversion kit will fix a size gap.</strong> A common request is to convert an existing handler to a much smaller package. Sometimes it works. Often, for very small parts, the input method itself is wrong, and no kit changes that. Ask before you buy the kit.</li>
   <li><strong>Choosing the handler before the socket.</strong> Contact is where yield is won or lost. Talk to the socket maker early. For new packages we usually sign an NDA with the socket partner first so drawings can be shared openly.</li>
