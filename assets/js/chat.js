@@ -48,7 +48,8 @@
     '<form class="nxc-form"><label for="nxc-input" class="nxc-sr">Your reply</label>' +
     '<input id="nxc-input" class="nxc-input" autocomplete="off" placeholder="Type your reply">' +
     '<input type="checkbox" name="botcheck" class="nxc-sr" tabindex="-1" aria-hidden="true">' +
-    '<button type="submit" class="nxc-send" aria-label="Send reply"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M12 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form>';
+    '<button type="submit" class="nxc-send" aria-label="Send reply"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M12 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form>' +
+    '<p class="nxc-privacy">We use your answers to reply to you. <a href="/privacy.html">Privacy Notice</a></p>';
 
   document.body.appendChild(panel);
   document.body.appendChild(launcher);
