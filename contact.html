@@ -377,12 +377,9 @@ section: contact
 
       const rfqPayload = { name, company, email, phone, model, timeline, notes, submittedAt: new Date().toISOString() };
 
-      // Resilient local recording: never lose entered inquiry details
+      // Keep a draft on this device until the inquiry is sent, so a failed send loses nothing
       try {
         localStorage.setItem('nxtrev_rfq_draft', JSON.stringify(rfqPayload));
-        const pastRfqs = JSON.parse(localStorage.getItem('nxtrev_rfq_log') || '[]');
-        pastRfqs.push(rfqPayload);
-        localStorage.setItem('nxtrev_rfq_log', JSON.stringify(pastRfqs));
       } catch (storageErr) {
         console.warn('Local inquiry persistence notice:', storageErr);
       }
@@ -524,6 +521,9 @@ section: contact
         }
       }
     }
+
+    // Earlier versions kept a copy of every sent inquiry on the visitor's device; remove it
+    try { localStorage.removeItem('nxtrev_rfq_log'); } catch (e) {}
 
     // Restore saved draft from this device on load (if storage available)
     function restoreSavedDraft() {

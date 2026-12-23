@@ -287,6 +287,19 @@
     return n;
   }
 
-  function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
-  function load() { try { return JSON.parse(localStorage.getItem(STORE)); } catch (e) { return null; } }
+  // Once a chat is sent, nothing the visitor typed stays on their device.
+  function save() {
+    try {
+      if (state.sent) localStorage.removeItem(STORE);
+      else localStorage.setItem(STORE, JSON.stringify(state));
+    } catch (e) {}
+  }
+  function load() {
+    try {
+      var saved = JSON.parse(localStorage.getItem(STORE));
+      if (!saved || !saved.sent) return saved;
+      localStorage.removeItem(STORE);
+    } catch (e) {}
+    return null;
+  }
 })();
