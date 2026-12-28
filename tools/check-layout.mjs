@@ -330,6 +330,10 @@ async function guideLinks(page) {
   assert.equal(sequence.length, 6);
   for (const [i, path] of sequence.entries()) {
     await open(page, path);
+    if (path === '/guides/choosing-an-accotest-platform.html') {
+      const table = page.getByRole('table', { name: /Comparison of STS8600/ });
+      assert.equal(await table.getByRole('columnheader', { name: 'Feature', exact: true }).count(), 1);
+    }
     const links = await page.locator('nav[aria-label="More guides"] a').evaluateAll(nodes => nodes.map(a => new URL(a.href).pathname));
     assert.deepEqual(links, [sequence[i - 1] || '/guides/index.html', sequence[i + 1] || '/guides/index.html']);
     const section = page.locator('section[aria-labelledby="next-step"]');
