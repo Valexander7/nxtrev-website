@@ -32,7 +32,8 @@
 .nxc-sub { margin: 2px 0 0; font-size: 14px; color: #cbd5e1; }
 .nxc-head-actions { display: flex; gap: 4px; }
 .nxc-icon { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 6px; background: transparent; color: #fff; cursor: pointer; }
-.nxc-icon:hover { background: rgba(255, 255, 255, .12); }
+.nxc-icon:enabled:hover { background: rgba(255, 255, 255, .12); }
+.nxc-icon:disabled, .nxc-send:disabled { opacity: .5; cursor: not-allowed; }
 .nxc-icon svg { width: 18px; height: 18px; }
 
 .nxc-log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: #f8fafc; }
@@ -53,7 +54,7 @@
 .nxc-privacy { margin: 0; padding: 0 12px 12px; font-size: 14px; color: #475569; }
 .nxc-privacy a { color: #1e3a8a; font-weight: 600; text-decoration: underline; }
 .nxc-send { display: grid; place-items: center; width: 44px; border: 0; border-radius: 6px; background: #3058a6; color: #fff; cursor: pointer; }
-.nxc-send:hover { background: #1e3a8a; }
+.nxc-send:enabled:hover { background: #1e3a8a; }
 .nxc-send svg { width: 20px; height: 20px; }
 .nxc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 

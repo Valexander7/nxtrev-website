@@ -250,6 +250,87 @@ async function lineCard(page, viewport) {
   }
 }
 
+async function chatSubmission(page, outcome) {
+  const endpoint = 'https://api.web3forms.com/submit';
+  const pending = Promise.withResolvers();
+  let requests = 0;
+  await page.route(endpoint, route => {
+    requests++;
+    pending.resolve(route);
+  });
+  await page.clock.install();
+  await open(page, '/');
+  const button = name => page.getByRole('button', { name, exact: true });
+  const restart = page.getByLabel('Start over', { exact: true });
+  const reply = page.getByLabel('Your reply');
+  await button('Chat with us').tap();
+  await button('Something else').tap();
+  await button('Nothing else').tap();
+  for (const value of ['Test Visitor', 'Example', 'sample@example.invalid']) {
+    await reply.fill(value);
+    await reply.press('Enter');
+  }
+  await Promise.all([page.waitForRequest(endpoint), button('Send').tap()]);
+  await page.getByText('Sending…', { exact: true }).waitFor();
+  assert(await restart.isDisabled(), 'Start over must wait for the pending inquiry');
+  await button('Close chat').tap();
+  await button('Chat with us').tap();
+  assert(await restart.isDisabled(), 'Reopening chat must not unlock Start over');
+
+  const route = await pending.promise;
+  assert.equal(route.request().postDataJSON().email, 'sample@example.invalid');
+  const draft = () => page.evaluate(() => JSON.parse(localStorage.getItem('nxtrev_chat_v1')));
+  if (outcome === 'second tab') {
+    const other = await page.context().newPage();
+    other.setDefaultTimeout(6000);
+    await open(other, '/contact.html');
+    await other.getByText('We could not confirm').waitFor();
+    assert.equal(await other.getByRole('button', { name: 'Send', exact: true }).count(), 0);
+    await other.getByLabel('Start over', { exact: true }).tap();
+    await other.getByRole('button', { name: 'Something else' }).tap();
+    await other.getByLabel('Your reply').fill('New tab inquiry');
+    await other.getByLabel('Your reply').press('Enter');
+    await route.fulfill({ json: { success: true } });
+    await page.getByText('Sent. Thank you').waitFor();
+    await button('Close chat').tap();
+    assert.equal((await draft()).answers.details, 'New tab inquiry');
+    assert.equal(requests, 1);
+    return;
+  }
+  if (outcome === 'timeout') {
+    await page.clock.fastForward(21000);
+    await page.getByText('We could not confirm', { exact: false }).waitFor();
+  } else {
+    await route.fulfill({ status: outcome === 'sent' ? 200 : 400, json: { success: outcome === 'sent' } });
+    await page.getByText(outcome === 'sent' ? 'Sent. Thank you' : 'Sorry, that did not go through').waitFor();
+  }
+  assert(await restart.isEnabled());
+  assert.equal(await button('Send').count(), outcome === 'rejected' ? 1 : 0);
+  const email = page.locator('.nxc-log a[href^="mailto:"]');
+  assert.equal(await email.count(), outcome === 'sent' ? 0 : 1);
+  if (outcome !== 'sent') {
+    assert(await email.evaluate(link => {
+      const box = link.getBoundingClientRect();
+      const log = link.closest('.nxc-log').getBoundingClientRect();
+      return box.top >= log.top && box.bottom <= log.bottom;
+    }), 'Email fallback must remain visible above the chat actions');
+  }
+  if (outcome === 'sent') assert.equal(await draft(), null);
+  else assert.equal((await draft()).answers.email, 'sample@example.invalid');
+
+  await restart.tap();
+  await button('Something else').tap();
+  await reply.fill('Second inquiry');
+  await reply.press('Enter');
+  if (outcome === 'timeout') {
+    await route.fulfill({ json: { success: true } });
+    await page.waitForLoadState('networkidle');
+  }
+  assert.equal((await draft()).answers.details, 'Second inquiry');
+  assert(await reply.isEnabled());
+  assert.equal(requests, 1);
+}
+
 test('NXTREV responsive layout', async t => {
   const server = await serveBuild();
   t.after(() => new Promise(done => server.close(done)));
@@ -293,6 +374,9 @@ test('NXTREV responsive layout', async t => {
       await gridGaps(page.locator('section[aria-labelledby="how-to-order"] ol'), viewport === phone ? 1 : 3, 24, 24);
     });
     await check('Mobile menu, chat and footer links', viewport, menuAndFooter);
+  }
+  for (const outcome of ['sent', 'rejected', 'timeout', 'second tab']) {
+    await check('Chat submission ' + outcome, phone, page => chatSubmission(page, outcome));
   }
   await check('Short homepage AccoTEST stage', shortLandscape, landscapeStage);
   for (const viewport of [phone, tablet, { width: 900, height: 720 }, tallLandscape]) {

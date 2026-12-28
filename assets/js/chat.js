@@ -30,7 +30,12 @@
     return PART_TOPICS.indexOf(a.topic) === -1;
   }
 
-  var state = load() || { open: false, answers: {}, log: [], step: 0, sent: false };
+  function newDraft(open) {
+    var id = window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now();
+    return { draftId: id, open: open, answers: {}, log: [], step: 0, sent: false };
+  }
+
+  var state = load() || newDraft(false);
 
   // ---- Build the widget ----
   var launcher = el('button', { type: 'button', class: 'nxc-launch', 'aria-expanded': 'false', 'aria-controls': 'nxc-panel' });
@@ -58,6 +63,8 @@
   var chipsEl = panel.querySelector('.nxc-chips');
   var form = panel.querySelector('.nxc-form');
   var input = panel.querySelector('.nxc-input');
+  var replyButton = form.querySelector('button[type="submit"]');
+  var restartButton = panel.querySelector('[data-act="restart"]');
   var honeypot = panel.querySelector('[name=botcheck]');
   var closeButton = panel.querySelector('[data-act="close"]');
   var opener = launcher;
@@ -88,17 +95,8 @@
     answer(input.value.trim());
   });
 
-  // The page was left while a send was in flight, so we cannot know whether it
-  // reached us. Offering Send again could email sales twice; offer email instead.
-  if (state.sending) {
-    if (state.log.length && state.log[state.log.length - 1].text === 'Sending…') state.log.pop();
-    state.sending = false;
-    state.unconfirmed = true;
-    state.log.push({ who: 'bot', text: 'We could not confirm your message went through. If you do not hear from us, you can email it instead:', link: mailtoHref(state.answers) });
-    save();
-  }
-
   render();
+  if (state.sending) finishSend('unconfirmed');
   if (state.open) openChat();
 
   function openChat(trigger) {
@@ -125,9 +123,11 @@
   }
 
   function restart(event) {
+    if (state.sending) return;
     var focusInput = finePointer.matches || event.detail === 0;
     if (!focusInput) closeButton.focus();
-    state = { open: true, answers: {}, log: [], step: 0, sent: false };
+    state = newDraft(true);
+    input.value = '';
     render();
     ask();
     if (focusInput) input.focus();
@@ -176,13 +176,25 @@
   }
 
   function send() {
-    var a = state.answers;
-    if (honeypot.checked || state.sending || state.sent) return;
-    renderChips([]);
+    if (honeypot.checked || state.sending || state.sent || state.unconfirmed || current()) return;
+    var draft = state;
     state.sending = true;
+    renderChips([]);
     push('bot', 'Sending…');
+    var timeout = setTimeout(function () { finish('unconfirmed'); }, 20000);
+
+    function finish(outcome) {
+      if (state !== draft || !draft.sending) return;
+      clearTimeout(timeout);
+      finishSend(outcome);
+    }
+
+    submitInquiry(draft.answers).then(finish, function () { finish('unconfirmed'); });
+  }
+
+  async function submitInquiry(a) {
     var text = summary(a) + '\n\nPage: ' + location.href;
-    fetch('https://api.web3forms.com/submit', {
+    var response = await fetch('https://api.web3forms.com/submit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({
@@ -195,27 +207,31 @@
         message: text,
         botcheck: ''
       })
-    })
-      .then(function (r) { return r.json(); })
-      .then(function (d) { d && d.success ? done(a) : fallback(text, a); })
-      .catch(function () { fallback(text, a); });
+    });
+    var data = await response.json();
+    if (response.ok && data && data.success === true) return 'sent';
+    return data && data.success === false ? 'rejected' : 'unconfirmed';
   }
 
-  function done(a) {
-    state.log.pop();
-    logEl.removeChild(logEl.lastChild);
+  function finishSend(outcome) {
+    var a = state.answers;
     state.sending = false;
-    state.sent = true;
-    push('bot', 'Sent. Thank you, ' + a.name.split(' ')[0] + '. We will reply to ' + a.email + '.');
-    renderChips(['Start over']);
-  }
-
-  function fallback(text, a) {
-    state.log.pop();
-    logEl.removeChild(logEl.lastChild);
-    state.sending = false;
-    push('bot', 'Sorry, that did not go through. You can send the same message by email instead:', mailtoHref(a));
-    renderChips(['Send', 'Start over']);
+    state.sent = outcome === 'sent';
+    state.unconfirmed = outcome === 'unconfirmed';
+    var last = state.log[state.log.length - 1];
+    if (last && last.who === 'bot' && last.text === 'Sending…') {
+      state.log.pop();
+      logEl.lastElementChild.remove();
+    }
+    if (state.sent) {
+      push('bot', 'Sent. Thank you, ' + a.name.split(' ')[0] + '. We will reply to ' + a.email + '.');
+    } else if (state.unconfirmed) {
+      // A lost response can still mean delivery. Retrying could email sales twice.
+      push('bot', 'We could not confirm your message went through. If you do not hear from us, you can email it instead:', mailtoHref(a));
+    } else {
+      push('bot', 'Sorry, that did not go through. You can send the same message by email instead:', mailtoHref(a));
+    }
+    renderChips(outcome === 'rejected' ? ['Send', 'Start over'] : ['Start over']);
   }
 
   function mailtoHref(a) {
@@ -246,7 +262,8 @@
   function render() {
     logEl.innerHTML = '';
     state.log.forEach(renderMsg);
-    if (state.sent || state.unconfirmed) renderChips(['Start over']);
+    if (state.sending) renderChips([]);
+    else if (state.sent || state.unconfirmed) renderChips(['Start over']);
     else if (state.step >= STEPS.length) renderChips(['Send', 'Start over']);
     else renderChips();
   }
@@ -272,12 +289,15 @@
       chipsEl.appendChild(btn);
     });
     input.disabled = waiting;
+    replyButton.disabled = waiting;
+    restartButton.disabled = !!state.sending;
     input.type = s && s.type === 'email' ? 'email' : 'text';
     input.placeholder = waiting ? '' : 'Type your reply';
     if (moveFocus) {
       var next = waiting ? chipsEl.querySelector('button') || closeButton : input;
       next.focus();
     }
+    if (chips.length) scrollDown();
   }
 
   function scrollDown() { logEl.scrollTop = logEl.scrollHeight; }
@@ -288,9 +308,13 @@
     return n;
   }
 
-  // Once a chat is sent, nothing the visitor typed stays on their device.
   function save() {
     try {
+      // A response or a close in this tab must not replace a newer draft in another tab.
+      if (state.step >= STEPS.length) {
+        var saved = JSON.parse(localStorage.getItem(STORE));
+        if (!saved || saved.draftId !== state.draftId) return;
+      }
       if (state.sent) localStorage.removeItem(STORE);
       else localStorage.setItem(STORE, JSON.stringify(state));
     } catch (e) {}
