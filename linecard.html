@@ -37,7 +37,36 @@ section: linecard
       .print-shadow-none { box-shadow: none !important; }
       .print-border { border: 1px solid #cbd5e1 !important; }
       .page-break { page-break-before: always; }
-      a { text-decoration: none !important; color: #0f172a !important; }
+      @page { margin: 10mm; }
+      body { padding: 0 !important; }
+      #main { overflow: initial; outline-width: 0; }
+      #main header, #main footer, #main section { break-inside: avoid; }
+      #main header, #main footer, #main header .linecard-heading > div, #main footer a {
+        background: white !important;
+        color: #0f172a !important;
+      }
+      #main :is(header, footer) :is(span, strong, div, p, h1) { color: #0f172a !important; }
+      #main header, #main footer { padding: 3mm 0; }
+      #main header img[src$="icon_white.svg"] { content: url("assets/logos/nxtrev_icon_blue.svg"); }
+      #main header img[src$="wordmark_white.svg"] { content: url("assets/logos/nxtrev_wordmark_blue.svg"); }
+      #main header .linecard-heading, #main footer > div { flex-direction: column; align-items: stretch; gap: 2mm; }
+      #main header .linecard-heading > div:last-child { border-color: #cbd5e1; padding: 2mm 3mm; }
+      #main > div { padding: 3mm 0; }
+      #main > div > * + *, #main .linecard-capabilities > section + section { margin-top: 3mm !important; }
+      #main .linecard-capabilities { display: block; padding-top: 0; }
+      #main section { padding: 2mm 3mm; }
+      #main section > * + * { margin-top: 2mm; }
+      #main section .border-b { padding-bottom: 1mm; }
+      #main section .border { padding-block: 1mm; }
+      #main section .space-y-3 > * + * { margin-top: 1.5mm; }
+      #main section :is(p, li, dd, .text-sm) { font-size: 11pt; line-height: 1.4; }
+      #main section :is(h2, h3) { line-height: 1.25; }
+      #main header h1 { font-size: 18pt; }
+      #main footer > div { text-align: left; gap: 1mm; }
+      #main footer a { padding: 0; border: 0; }
+      #main footer { padding-bottom: 0; }
+      #main section .grid { row-gap: 1mm; }
+      #main a { color: #0f172a !important; text-decoration: underline; }
     }
   </style>
   <link rel="canonical" href="https://nxtrev.org/linecard.html">

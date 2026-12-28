@@ -235,6 +235,21 @@ async function lineCard(page, viewport) {
       && contact.scrollWidth <= contact.clientWidth + 1;
   });
   assert(fits, 'Line Card header contact details must fit within the sheet');
+  await page.emulateMedia({ media: 'print' });
+  try {
+    assert(!await page.locator('button[onclick="window.print()"]').isVisible());
+    const readable = await page.locator('main header a, main footer a').evaluateAll(links =>
+      links.length >= 4 && links.every(link => {
+        const style = getComputedStyle(link);
+        let parent = link;
+        while (getComputedStyle(parent).backgroundColor === 'rgba(0, 0, 0, 0)') parent = parent.parentElement;
+        return style.color === 'rgb(15, 23, 42)' && getComputedStyle(parent).backgroundColor === 'rgb(255, 255, 255)'
+          && link.getBoundingClientRect().width > 0;
+      }));
+    assert(readable, 'Print and PDF must keep the header and footer contacts visible on white');
+  } finally {
+    await page.emulateMedia({ media: 'screen' });
+  }
   if (viewport.width < 1024) return;
   const grids = page.locator('.linecard-capabilities');
   const layout = await grids.evaluateAll(groups => groups.flatMap(group =>
