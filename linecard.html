@@ -59,13 +59,15 @@ section: linecard
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased min-h-screen py-8 sm:py-12">
 
+  <a href="#main" class="skip-link no-print">Skip to content</a>
+
   <!-- Top Action Bar (Screen Only) -->
   <div class="max-w-6xl mx-auto px-4 sm:px-6 mb-6 no-print flex flex-wrap justify-between items-center gap-4">
     <a href="products.html" class="inline-flex items-center space-x-2 text-sm font-semibold text-slate-600 hover:text-nxtrev transition">
       <span>← Back to Products & Solutions</span>
     </a>
     <div class="flex items-center space-x-3">
-      <button onclick="window.print()" class="inline-flex items-center space-x-2 bg-white border border-slate-300 hover:border-nxtrev hover:text-nxtrev text-slate-800 font-bold px-4 py-2 rounded-lg text-sm transition shadow-xs">
+      <button type="button" onclick="window.print()" class="inline-flex items-center space-x-2 bg-white border border-slate-300 hover:border-nxtrev hover:text-nxtrev text-slate-800 font-bold px-4 py-2 rounded-lg text-sm transition shadow-xs">
         <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
         <span>Print / Save as PDF</span>
       </button>
@@ -76,7 +78,7 @@ section: linecard
   </div>
 
   <!-- Main Line Card Sheet -->
-  <main class="max-w-6xl mx-auto bg-white border border-slate-200/90 rounded-2xl shadow-xl overflow-hidden print-shadow-none print:border-0 print:rounded-none">
+  <main id="main" tabindex="-1" class="max-w-6xl mx-auto bg-white border border-slate-200/90 rounded-2xl shadow-xl overflow-hidden print-shadow-none print:border-0 print:rounded-none">
 
     <!-- Line Card Header -->
     <header class="bg-[#0b132b] text-white p-8 sm:p-12 border-b border-slate-800">
@@ -96,7 +98,7 @@ section: linecard
         <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 text-xs text-slate-300 space-y-1.5 shrink-0">
           <div><strong class="text-white">Corporate HQ:</strong> Posadas Village, Muntinlupa City, Philippines</div>
           <div><strong class="text-white">Direct Intake:</strong> <a href="mailto:sales@nxtrev.org" class="text-blue-300 hover:underline">sales@nxtrev.org</a></div>
-          <div><strong class="text-white">Web Portal:</strong> <a href="https://nxtrev.org" class="text-blue-300 hover:underline">www.nxtrev.org</a></div>
+          <div><strong class="text-white">Web Portal:</strong> <a href="https://nxtrev.org" class="text-blue-300 hover:underline">nxtrev.org</a></div>
           <div><strong class="text-white">Coverage:</strong> PEZA Corridors (Laguna, Cavite, Batangas, Clark, Baguio)</div>
         </div>
       </div>

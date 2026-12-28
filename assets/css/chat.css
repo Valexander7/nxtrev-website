@@ -44,7 +44,7 @@
 
 .nxc-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px; background: #f8fafc; }
 .nxc-chips:not(:empty) { padding-bottom: 12px; }
-.nxc-chip { padding: 7px 12px; border: 1px solid #3058a6; border-radius: 999px; background: #fff; color: #1e3a8a; font: 600 14px/1.2 inherit; font-family: inherit; cursor: pointer; }
+.nxc-chip { padding: 7px 12px; border: 1px solid #3058a6; border-radius: 999px; background: #fff; color: #1e3a8a; min-height: 44px; font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1.2; cursor: pointer; }
 .nxc-chip:hover { background: #f0f4fc; }
 
 .nxc-form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid #e2e8f0; }

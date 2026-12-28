@@ -127,9 +127,23 @@ section: guides
         </div>
       </div>
     </article>
-    <nav class="wrap border-t border-slate-200 py-8 text-sm" aria-label="More guides">
-      <a href="index.html" class="link-more">Back to all guides</a>
-    </nav>
+    <section class="section bg-slate-50" aria-labelledby="next-step">
+      <div class="wrap">
+        <div class="flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
+          <div class="max-w-2xl">
+            <h2 id="next-step" class="h-sub">Next step</h2>
+            <p class="mt-3 text-sm text-slate-600">Planning a repeatability check? Include the device, test parameter, units and the spread you observed in your inquiry.</p>
+          </div>
+          <div class="flex shrink-0 flex-wrap gap-3">
+            <a href="../contact.html?product=Turnkey-Test-Cell" class="btn-primary">Discuss a test cell</a>
+          </div>
+        </div>
+        <nav class="mt-14 grid grid-cols-2 gap-6 border-t border-slate-200 pt-8 text-sm" aria-label="More guides">
+          <a href="asl1000-fleet-support.html" class="group"><span class="block text-xs text-slate-500">Previous guide</span><span class="font-semibold text-slate-900 group-hover:text-nxtrev">Keeping an ASL1000 fleet running</span></a>
+          <a href="index.html" class="group text-right"><span class="block text-xs text-slate-500">Back to</span><span class="font-semibold text-slate-900 group-hover:text-nxtrev">All guides</span></a>
+        </nav>
+      </div>
+    </section>
   </main>
   {% include footer.html %}
   <script src="../assets/js/site.js?v={{ site.time | date: '%s' }}" defer></script>

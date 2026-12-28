@@ -52,6 +52,7 @@ section: contact
   {% include header.html %}
 
   <!-- PAGE HEADER -->
+  <main id="main" tabindex="-1">
   <section class="bg-slate-950 text-white">
     <div class="wrap section">
       <h1 class="h-section max-w-4xl !text-white lg:text-display-sm hero-in">Clear Commitments. <span class="whitespace-nowrap">Follow-Through</span> to Completion.</h1>
@@ -63,7 +64,7 @@ section: contact
   </section>
 
   <!-- MAIN CONTACT & RFQ FORM -->
-  <main id="main" class="wrap section">
+  <div class="wrap section">
     <div class="grid grid-cols-1 items-start gap-16 lg:grid-cols-12">
 
       <!-- RFQ FORM -->
@@ -356,6 +357,7 @@ section: contact
       </div>
 
     </div>
+  </div>
   </main>
 
   <!-- FOOTER -->
@@ -366,6 +368,7 @@ section: contact
 
     function handleRFQSubmit(event) {
       event.preventDefault();
+      if (event.currentTarget.elements.botcheck.checked) return;
       const name = document.getElementById('fullName').value.trim();
       const company = document.getElementById('companyName').value.trim();
       const email = document.getElementById('workEmail').value.trim();

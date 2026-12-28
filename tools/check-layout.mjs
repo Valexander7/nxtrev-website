@@ -224,6 +224,10 @@ async function landscapeStage(page) {
 
 async function lineCard(page, viewport) {
   await open(page, '/linecard.html');
+  await page.locator('.skip-link').focus();
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.activeElement.id === 'main');
+  assert.equal(await page.locator('button[onclick="window.print()"]').getAttribute('type'), 'button');
   const header = page.locator('main header > div');
   const fits = await header.evaluate(box => {
     const contact = box.lastElementChild;
@@ -248,6 +252,85 @@ async function lineCard(page, viewport) {
     if (gap !== null) near(gap, 32, 'Landscape tablet gap between capability cards');
     near(excess, 0, 'Landscape tablet excess space below capability card content');
   }
+}
+
+async function inquiry(page) {
+  await open(page, '/contact.html?product=Turnkey-Test-Cell');
+  assert.equal(await page.locator('main#main h1').count(), 1);
+  assert.equal(await page.locator('#equipmentModel').inputValue(), 'Turnkey-Test-Cell');
+  await page.locator('.skip-link').focus();
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.activeElement.id === 'main');
+  await page.locator('#fullName').fill('Example Buyer');
+  await page.locator('#companyName').fill('Example Company');
+  await page.locator('#workEmail').fill('buyer@example.invalid');
+  await page.evaluate(() => {
+    window.submissions = [];
+    window.fetch = async (_, options) => {
+      const body = JSON.parse(options.body);
+      window.submissions.push([body.equipment, body.botcheck]);
+      return { json: async () => ({ success: true }) };
+    };
+  });
+  const submit = checked => page.locator('#rfqForm').evaluate((form, value) => {
+    form.elements.botcheck.checked = value;
+    form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+  }, checked);
+  await submit(true);
+  assert.deepEqual(await page.evaluate(() => window.submissions), []);
+  assert.equal(await page.evaluate(() => localStorage.getItem('nxtrev_rfq_draft')), null);
+  assert(await page.locator('#submitRfqBtn').isEnabled());
+  await submit(false);
+  await page.locator('#rfqSuccess').waitFor({ state: 'visible' });
+  assert.deepEqual(await page.evaluate(() => window.submissions), [['Turnkey-Test-Cell', '']]);
+}
+
+async function platformAndChat(page) {
+  await open(page, '/');
+  const copy = () => page.locator('.ate-copy').innerText();
+  const initial = await copy();
+  for (const id of ['sts8300', 'sts8200', 'sts8600']) {
+    await page.locator('#tab-' + id).click();
+    assert.equal(await page.locator('#tab-' + id).getAttribute('aria-pressed'), 'true');
+  }
+  assert.equal(await copy(), initial);
+  await page.locator('.nxc-launch').click();
+  const chip = page.locator('.nxc-chip').first();
+  await chip.waitFor({ state: 'visible' });
+  const computed = await chip.evaluate(el => {
+    const css = getComputedStyle(el);
+    return [css.fontWeight, css.fontSize, Math.round(parseFloat(css.lineHeight) * 10), el.offsetHeight];
+  });
+  assert.deepEqual(computed.slice(0, 3), ['600', '14px', 168]);
+  assert(computed[3] >= 44);
+  await page.keyboard.press('Escape');
+  await page.locator('.nxc-panel').waitFor({ state: 'hidden' });
+}
+
+async function guideLinks(page) {
+  await open(page, '/guides/index.html');
+  const pages = await page.locator('main a[href$=".html"]').evaluateAll(links => links
+    .map(a => new URL(a.href).pathname).filter(path => path.startsWith('/guides/') && !path.endsWith('/index.html')));
+  const sequence = [...new Set(pages)];
+  assert.equal(sequence.length, 6);
+  for (const [i, path] of sequence.entries()) {
+    await open(page, path);
+    const links = await page.locator('nav[aria-label="More guides"] a').evaluateAll(nodes => nodes.map(a => new URL(a.href).pathname));
+    assert.deepEqual(links, [sequence[i - 1] || '/guides/index.html', sequence[i + 1] || '/guides/index.html']);
+    const section = page.locator('section[aria-labelledby="next-step"]');
+    assert(await section.locator('a.btn-primary').first().isVisible());
+    const counts = await page.evaluate(() => {
+      const words = document.querySelector('article .guide').innerText.trim().split(/\s+/u).filter(w => /[\p{L}\p{N}]/u.test(w));
+      const declared = [...document.querySelectorAll('script[type="application/ld+json"]')]
+        .flatMap(node => { const obj = JSON.parse(node.textContent); return obj['@graph'] || [obj]; })
+        .find(entry => entry.wordCount !== undefined)?.wordCount;
+      return { actual: words.length, declared };
+    });
+    if (counts.declared !== undefined) assert.equal(counts.declared, counts.actual, path);
+  }
+  await page.locator('section[aria-labelledby="next-step"] a.btn-primary').click();
+  await page.waitForURL('**/contact.html?product=Turnkey-Test-Cell');
+  assert.equal(await page.locator('#equipmentModel').inputValue(), 'Turnkey-Test-Cell');
 }
 
 async function chatSubmission(page, outcome) {
@@ -375,6 +458,14 @@ test('NXTREV responsive layout', async t => {
     });
     await check('Mobile menu, chat and footer links', viewport, menuAndFooter);
   }
+  for (const viewport of [phone, tablet, { width: 1280, height: 900 }]) {
+    await check('Contact entry and inquiry validation', viewport, inquiry);
+    await check('Platform details and quick replies', viewport, platformAndChat);
+  }
+  await check('Guide sequence and article lengths', tablet, guideLinks);
+  const team = await readFile(resolve(site, 'about-us/our-people/index.html'), 'utf8');
+  assert(team.includes('rel="canonical" href="https://nxtrev.org/about.html"'));
+  assert(team.includes('url=/about.html#team') && team.includes('location.replace("/about.html#team")'));
   for (const outcome of ['sent', 'rejected', 'timeout', 'second tab']) {
     await check('Chat submission ' + outcome, phone, page => chatSubmission(page, outcome));
   }
