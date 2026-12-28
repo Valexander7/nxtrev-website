@@ -32,19 +32,17 @@ section: linecard
     }
 
     @media print {
-      body { background: white !important; color: #0f172a !important; font-size: 11pt; }
+      body { background: white !important; padding: 0 !important; font-size: 11pt; }
       .no-print { display: none !important; }
       .print-shadow-none { box-shadow: none !important; }
-      .print-border { border: 1px solid #cbd5e1 !important; }
       .page-break { page-break-before: always; }
       @page { margin: 10mm; }
-      body { padding: 0 !important; }
       #main { overflow: initial; outline-width: 0; }
       #main header, #main footer, #main section { break-inside: avoid; }
       #main header, #main footer, #main header .linecard-heading > div, #main footer a {
         background: white !important;
-        color: #0f172a !important;
       }
+      body, #main a, #main header, #main footer, #main header .linecard-heading > div,
       #main :is(header, footer) :is(span, strong, div, p, h1) { color: #0f172a !important; }
       #main header, #main footer { padding: 3mm 0; }
       #main header img[src$="icon_white.svg"] { content: url("assets/logos/nxtrev_icon_blue.svg"); }
@@ -66,7 +64,7 @@ section: linecard
       #main footer a { padding: 0; border: 0; }
       #main footer { padding-bottom: 0; }
       #main section .grid { row-gap: 1mm; }
-      #main a { color: #0f172a !important; text-decoration: underline; }
+      #main a { text-decoration: underline; }
     }
   </style>
   <link rel="canonical" href="https://nxtrev.org/linecard.html">
