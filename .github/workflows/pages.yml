@@ -32,7 +32,9 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      # The runner image already has Chrome's system libraries, so --with-deps (an apt update) is not needed.
+      # Tests run headless, so only the headless shell is downloaded.
+      - run: npx playwright install --only-shell chromium
       - name: Check mobile and tablet layouts
         run: npm run test:layout
       - name: Upload the checked artifact
